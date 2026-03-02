@@ -34,13 +34,13 @@ if (isset($_GET['action']) && $_GET['action'] == 'get_live_streams') {
 
 	if ($_GET['type'] == 'm3u' || $_GET['type'] == 'm3u8') {
 		
-		$m3uCreate = file_get_contents('channels/live_playlist.m3u8');
+		$m3uCreate = file_get_contents(__DIR__ . '/channels/live_playlist.m3u8');
 		header('Content-Type: audio/x-mpegurl');
 		echo $m3uCreate;
 
 	} else {
 		header('Content-Type: application/json');
-		$jsonCreate = file_get_contents('channels/live_playlist.json');
+		$jsonCreate = file_get_contents(__DIR__ . '/channels/live_playlist.json');
 		echo $jsonCreate;
 	}
 	exit();
@@ -174,7 +174,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'get_vod_streams') {
 			$BasePath = rtrim($BasePath, '/');
 			$jsonContent = str_replace('[[SERVER_URL]]', $BasePath, $jsonContent);
 
-			if (file_put_contents('adult-movies.json', $jsonContent) === false) {
+			if (file_put_contents(__DIR__ . '/adult-movies.json', $jsonContent) === false) {
 				echo "Failed to save the modified JSON file.";
 				exit;
 			}
@@ -194,7 +194,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'get_vod_streams') {
 			$BasePath = rtrim($BasePath, '/');
 			$jsonContent = str_replace('[[SERVER_URL]]', $BasePath, $jsonContent);
 
-			if (file_put_contents('playlist.json', $jsonContent) === false) {
+			if (file_put_contents(__DIR__ . '/playlist.json', $jsonContent) === false) {
 				echo "Failed to save the modified JSON file.";
 				exit;
 			}
@@ -207,14 +207,14 @@ if (isset($_GET['action']) && $_GET['action'] == 'get_vod_streams') {
 		$m3u8Content = file_get_contents($m3u8Url);
 		$m3u8Content = str_replace('[[SERVER_URL]]', $BasePath, $m3u8Content);
 
-		if (file_put_contents('playlist.m3u8', $m3u8Content) === false) {
+		if (file_put_contents(__DIR__ . '/playlist.m3u8', $m3u8Content) === false) {
 			echo "Failed to save the modified M3U8 file.";
 			exit;
 		}
 	}
 
 	if ($GLOBALS['INCLUDE_ADULT_VOD']) {
-		$playlistJson = file_get_contents('playlist.json');
+		$playlistJson = file_get_contents(__DIR__ . '/playlist.json');
 		$playlist = json_decode($playlistJson, true);
 
 		if (json_last_error() !== JSON_ERROR_NONE) {
@@ -222,7 +222,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'get_vod_streams') {
 			exit;
 		}
 
-		$adultJsonUrl = "adult-movies.json";
+		$adultJsonUrl = __DIR__ . "/adult-movies.json";
 		$adultJsonContent = file_get_contents($adultJsonUrl);
 
 		if ($adultJsonContent !== false) {
@@ -271,7 +271,7 @@ if (isset($_GET['action']) && $_GET['action'] == 'get_series') {
 			$BasePath = rtrim($BasePath, '/');	
 			$jsonContent = str_replace('[[SERVER_URL]]', $BasePath, $jsonContent);
 			
-			if (file_put_contents('tv_playlist.json', $jsonContent) === false) {
+			if (file_put_contents(__DIR__ . '/tv_playlist.json', $jsonContent) === false) {
 				echo "Failed to save the modified JSON file.";
 				exit;
 			}
@@ -725,7 +725,7 @@ function shouldUpdateLiveStreams()
 
 function getAdultInfo($vodId){
     // Read the contents of the JSON file
-    $fetchDetails = @file_get_contents('adult-movies.json');
+    $fetchDetails = @file_get_contents(__DIR__ . '/adult-movies.json');
     $movies = json_decode($fetchDetails, true);
 
 	$index = array_search($vodId, array_column($movies, 'stream_id'));

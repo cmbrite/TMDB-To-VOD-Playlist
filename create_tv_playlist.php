@@ -58,9 +58,11 @@ function fetchSeries($playVodUrl, $language, $apiKey, $totalPages)
     measureExecutionTime('fetchGenres', $playVodUrl, $language, $apiKey, $totalPages);
 
     //Save the Json and M3U8 Data (commented out since its not good with tv series).
-    //file_put_contents('tv_playlist.m3u8', $outputContent);
+    //file_put_contents(__DIR__ . '/tv_playlist.m3u8', $outputContent);
 
-    file_put_contents('tv_playlist.json', json_encode($outputData));
+    if (file_put_contents(__DIR__ . '/tv_playlist.json', json_encode($outputData)) === false) {
+        error_log("Failed to write to " . __DIR__ . '/tv_playlist.json. Check directory permissions.');
+    }
 
     return;
 }
@@ -69,9 +71,17 @@ function fetchSeries($playVodUrl, $language, $apiKey, $totalPages)
 function fetchAndHandleErrors($url, $errorMessage)
 {
     try {
-        $response = file_get_contents($url);
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
 
-        if ($response !== false) {
+        if ($response !== false && $httpCode == 200) {
             $data = json_decode($response, true);
             if ($data !== null) {
                 return $data;
@@ -79,7 +89,7 @@ function fetchAndHandleErrors($url, $errorMessage)
                 error_log($errorMessage . ' Invalid JSON format');
             }
         } else {
-            error_log($errorMessage . ' Request failed');
+            error_log($errorMessage . ' Request failed with HTTP code: ' . $httpCode);
         }
     }
     catch (exception $error) {

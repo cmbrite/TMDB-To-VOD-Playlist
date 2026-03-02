@@ -25,7 +25,9 @@ function runLivePlaylistGenerate() {
         die("Failed to fetch playlist");
     }
 
-    file_put_contents('channels/live_playlist.m3u8', $playlist);
+    if (file_put_contents(__DIR__ . '/channels/live_playlist.m3u8', $playlist) === false) {
+        error_log("Failed to write to " . __DIR__ . '/channels/live_playlist.m3u8. Check directory permissions.');
+    }
 
     $lines = explode("\n", $playlist);
 
@@ -98,8 +100,12 @@ function runLivePlaylistGenerate() {
     if (!is_dir(dirname($categoriesFile))) {
         mkdir(dirname($categoriesFile), 0777, true);
     }
-    file_put_contents($categoriesFile, json_encode($categories, JSON_PRETTY_PRINT));
-    file_put_contents('channels/live_playlist.json', json_encode($parsedData, JSON_PRETTY_PRINT));
+    if (file_put_contents($categoriesFile, json_encode($categories, JSON_PRETTY_PRINT)) === false) {
+        error_log("Failed to write categories to " . $categoriesFile);
+    }
+    if (file_put_contents(__DIR__ . '/channels/live_playlist.json', json_encode($parsedData, JSON_PRETTY_PRINT)) === false) {
+        error_log("Failed to write to " . __DIR__ . '/channels/live_playlist.json. Check directory permissions.');
+    }
 
     return $parsedData;
 }

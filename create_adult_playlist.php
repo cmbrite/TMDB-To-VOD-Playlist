@@ -141,7 +141,7 @@ do {
 } while (count($response) === $perPage && $page <= $maxPages);
 
 // Save the data as JSON
-file_put_contents('adult-movies.json', json_encode($moviesData, JSON_PRETTY_PRINT));
+file_put_contents(__DIR__ . '/adult-movies.json', json_encode($moviesData, JSON_PRETTY_PRINT));
 
 echo "Scraping complete.";
 
